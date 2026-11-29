@@ -13,16 +13,28 @@ Eclipse の workspace フォルダの直下に置いても読まれません。�
   └ <プロジェクト>\
       ├ .github\
       │   ├ copilot-instructions.md
-      │   └ instructions\
-      │       ├ spd-core.instructions.md
-      │       ├ springboot-java.instructions.md
-      │       └ thymeleaf.instructions.md
+      │   ├ instructions\
+      │   │   └ spd-core.instructions.md
+      │   └ spd-rules\
+      │       ├ springboot-java.md
+      │       └ thymeleaf.md
       ├ src\
       └ pom.xml
 ```
 
-追加の設定は不要です。Eclipse の Copilot Chat が `instructions` フォルダの3ファイルも読むことは、
-2026-11-28 に確かめました（規約にしか書いていない節の番号と内容を、正しく答えました）。
+追加の設定は不要です。`CHANGELOG.md`（更新履歴）と `README.md`（このファイル）は、`.github` に置きません。
+
+### 規約の読み込まれ方（`spd-rules` を分けている理由）
+
+- `copilot-instructions.md` と `instructions` フォルダの規約は、Copilot Chat が**いつも自動で**読み込みます。
+  Eclipse の Copilot は `applyTo`（どのファイルを開いているときに読ませるか）を見ず、`instructions` フォルダの規約をすべて読み込みます。
+- 以前は Spring Boot と Thymeleaf の規約も `instructions` に置いていましたが、4つ（約25万字）がそろうと量が多すぎ、
+  Copilot Chat が依頼文を読まずに「ご依頼内容を教えてください」などと答えるようになりました（2026-11-29 に確かめました）。
+- そこで、この2つを `spd-rules` フォルダに移し、自動では読み込ませないようにしました。いつも読み込まれるのは約7万字です。
+  `コントローラー:`・`テンプレート:` などのSPDを渡すと、Copilot が `copilot-instructions.md` の `## 10` に従って、該当する規約を読んでから生成します。
+- **Copilot Chat は Agent モードで使ってください。** Ask モードではファイルを読めないので、`spd-rules` の規約が使われません。
+- SPDから生成したときは、チャットの返答の初めに `参照した規約：spd-rules/springboot-java.md` のような1行が出ます。
+  この行が無いときは、規約を読まずに生成しています。「.github/spd-rules の規約を読んでから生成し直してください」と頼んでください。
 
 ### `.github` フォルダを表示する
 
@@ -44,14 +56,14 @@ Copilot がそれを読むことがあります（チャットに「Read file SK
 
 | ファイル | サイズ | 読み込まれる場面 | 内容 |
 |---|---|---|---|
-| `copilot-instructions.md` | 約45KB | 常に | 第0章（未記入部分を生成しない）・共通方針・`## 11` コントローラーとテンプレートの対応規約 |
-| `instructions/spd-core.instructions.md` | 約83KB | 常に（`applyTo: "**"`） | SPD記法の読み方・記号一覧・制御構造・型定義・クラスメンバー定義 |
-| `instructions/springboot-java.instructions.md` | 約82KB | `.java` / テンプレート編集時 | コントローラー・サービス・リポジトリ・エンティティ・フォームの生成規約 |
-| `instructions/thymeleaf.instructions.md` | 約36KB | `.java` / テンプレート編集時 | テンプレート定義SPDからのThymeleafテンプレート生成規約 |
+| `copilot-instructions.md` | 約2.1万字 | 常に（自動） | 第0章（未記入部分を生成しない）・共通方針・`## 10` 規約の振り分け・`## 11` コントローラーとテンプレートの対応規約 |
+| `instructions/spd-core.instructions.md` | 約5万字 | 常に（自動。`applyTo: "**"`） | SPD記法の読み方・記号一覧・制御構造・型定義・クラスメンバー定義 |
+| `spd-rules/springboot-java.md` | 約7.1万字 | 該当するSPDのときに Copilot が読む | コントローラー・サービス・リポジトリ・エンティティ・フォームと設定ファイルの生成規約 |
+| `spd-rules/thymeleaf.md` | 約7万字 | 該当するSPDのときに Copilot が読む | テンプレート定義SPDからのThymeleafテンプレート生成規約 |
+| `CHANGELOG.md` | ― | `.github` には置かない | 上の規約の更新履歴 |
 
-`springboot-java` と `thymeleaf` は、どちらも `applyTo` に `.java` とテンプレートの
-両方を指定してあります。コントローラーが渡すModel属性名とテンプレートが参照する名前は
-一致していなければならないため、常にセットで読み込ませる設計です。
+コントローラーが渡すModel属性名とテンプレートが参照する名前の対応は、いつも読み込まれる
+`copilot-instructions.md` の `## 11` で取ります。そのため、テンプレートを生成するときに Spring Boot の規約を読む必要はありません（逆も同じです）。
 
 ## SE版からの主な変更点
 
@@ -82,4 +94,4 @@ SE版と共有している部分には、版数マーカーが入っています
 - `処理` の「〜をテンプレートに渡す」の名前とテンプレートの `受け取り` が一致するか（`## 11.2`）
 - リポジトリの `JPQL`（自然文）から、意図どおりの `@Query` が生成されるか（`## 20.4`）
 - テンプレートの `［…］` で書くノード・`［表（行）］`・`［表（列）］` と入力項目の種類（`<date>` など）が意図どおりに解釈されるか（`## 30.4`・`## 30.5`）
-- 合計約245KBの指示量で、`## 0`（未記入部分を生成しない）が最後まで効いているか
+- Copilot が、該当するSPDのときに `spd-rules` の規約を読み忘れないか（`参照した規約：…` の行で確かめる）

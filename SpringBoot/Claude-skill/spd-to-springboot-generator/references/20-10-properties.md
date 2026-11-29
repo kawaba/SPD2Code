@@ -230,4 +230,3 @@ PostgreSQL・MySQL では、`接続URL` の下を `ホスト名`・`ポート番
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/bookstore
 ```
-

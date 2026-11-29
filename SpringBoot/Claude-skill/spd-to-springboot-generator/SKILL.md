@@ -105,7 +105,7 @@ description: SPD（構造化プログラム設計図）から、Spring Bootの�
 | `references/30-9-example.md` | `30.9 完全な変換例` |
 | `references/pom.xml` | 依存ライブラリの見本 |
 
-元の規約：`copilot-instructions.md` v1.10.0、SPD-CORE v2.18.0、SPRINGBOOT-JAVA v3.1.0、THYMELEAF v8.8.0
+元の規約：`copilot-instructions.md` v1.11.0、SPD-CORE v2.18.0、SPRINGBOOT-JAVA v3.1.1、THYMELEAF v8.8.1
 
 # スキルでの運用（`## 10`）
 

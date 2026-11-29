@@ -7,15 +7,15 @@
 # 出力（SpringBoot/Gemini-skill フォルダー）:
 #   SKILL.md                    ← custom-template.md（先頭の HTML コメントを除く。BOM なし）
 #   ガイドライン-共通.txt       ← copilot-instructions.md ＋ spd-core.instructions.md
-#   ガイドライン-SpringBoot.txt ← springboot-java.instructions.md
-#   ガイドライン-Thymeleaf.txt  ← thymeleaf.instructions.md
+#   ガイドライン-SpringBoot.txt ← spd-rules/springboot-java.md
+#   ガイドライン-Thymeleaf.txt  ← spd-rules/thymeleaf.md
 #
 # 続けて SpringBoot/Claude-skill/build/build-claude.ps1 を実行し、上の出力から claude.ai 用のスキルも作る。
 #
 # 行う変換:
 #   - 先頭の applyTo などの設定部分（--- … ---）を取り除く
 #   - 管理用の HTML コメント（行頭の <!-- … -->）を取り除く（コードブロックの中と <!--/* は残す）
-#   - 「## 更新履歴」以降を取り除く
+#   - 「## 更新履歴」以降を取り除く（2026-11-29 から、規約には履歴を置かず CHANGELOG.md に置く）
 #   - copilot-instructions.md の冒頭（## 0 より前）と ## 10 を、スキル用の部品に差し替える
 #   - ファイル名の参照を、ナレッジのファイル名に置き換える
 #   - 各ファイルの先頭に、スキル用の見出し（header-*.md）を付ける
@@ -98,6 +98,10 @@ function Remove-Preamble([string]$text) {
 # ファイル名の参照をナレッジのファイル名に置き換える（長いものから順に）
 function Rename-References([string]$text) {
     $map = [ordered]@{
+        '.github/spd-rules/springboot-java.md'                 = 'ガイドライン-SpringBoot.txt'
+        '.github/spd-rules/thymeleaf.md'                       = 'ガイドライン-Thymeleaf.txt'
+        'spd-rules/springboot-java.md'                         = 'ガイドライン-SpringBoot.txt'
+        'spd-rules/thymeleaf.md'                               = 'ガイドライン-Thymeleaf.txt'
         '.github/instructions/spd-core.instructions.md'        = 'ガイドライン-共通.txt'
         '.github/instructions/springboot-java.instructions.md' = 'ガイドライン-SpringBoot.txt'
         '.github/instructions/thymeleaf.instructions.md'       = 'ガイドライン-Thymeleaf.txt'
@@ -107,6 +111,8 @@ function Rename-References([string]$text) {
         'spd-core.instructions.md'                             = 'ガイドライン-共通.txt'
         'springboot-java.instructions.md'                      = 'ガイドライン-SpringBoot.txt'
         'thymeleaf.instructions.md'                            = 'ガイドライン-Thymeleaf.txt'
+        'springboot-java.md'                                   = 'ガイドライン-SpringBoot.txt'
+        'thymeleaf.md'                                         = 'ガイドライン-Thymeleaf.txt'
         '.github/copilot-instructions.md'                      = 'ガイドライン-共通.txt'
         'copilot-instructions.md'                              = 'ガイドライン-共通.txt'
     }
@@ -117,7 +123,7 @@ function Rename-References([string]$text) {
 # スキルでは意味をなさない個別の文を置き換える
 function Edit-SkillSpecific([string]$text) {
     $pairs = @(
-        @('- `.github/instructions/` 配下の各ファイルは、対象ファイルを編集するときに追加で適用される（`## 10`）。',
+        @('- `.github/spd-rules/` の規約は自動では読み込まれない。該当するSPDからコードを生成するときは、生成の前に必ず読む（`## 10`）。',
           '- ナレッジの `ガイドライン-SpringBoot.txt`・`ガイドライン-Thymeleaf.txt` は、該当するSPDからコードを生成するときに必ず読む（`## 10`）。'),
         @("> - ``## 0.x``・``最重要ルール``・``実装前チェック`` への参照は、``ガイドライン-共通.txt```n>   の中の節を指す（このファイルには含まれない）。`n", '')
     )
@@ -152,11 +158,11 @@ function Expand-Header([string]$name, [hashtable]$vars) {
 # ---- 読み込みと版数 ----
 $common     = Read-Text (Join-Path $srcDir 'copilot-instructions.md')
 $core       = Read-Text (Join-Path $srcDir 'instructions/spd-core.instructions.md')
-$springboot = Read-Text (Join-Path $srcDir 'instructions/springboot-java.instructions.md')
-$thymeleaf  = Read-Text (Join-Path $srcDir 'instructions/thymeleaf.instructions.md')
+$springboot = Read-Text (Join-Path $srcDir 'spd-rules/springboot-java.md')
+$thymeleaf  = Read-Text (Join-Path $srcDir 'spd-rules/thymeleaf.md')
 
 $vars = @{
-    COMMON     = Get-Match $common     '^\| (\d+\.\d+\.\d+) \|'           'copilot-instructions.md'
+    COMMON     = Get-Match $common     'COPILOT-INSTRUCTIONS v(\d+\.\d+\.\d+)' 'copilot-instructions.md'
     CORE       = Get-Match $core       'SPD-CORE v(\d+\.\d+\.\d+)'        'spd-core'
     SPRINGBOOT = Get-Match $springboot 'SPRINGBOOT-JAVA v(\d+\.\d+\.\d+)' 'springboot-java'
     THYMELEAF  = Get-Match $thymeleaf  'THYMELEAF v(\d+\.\d+\.\d+)'       'thymeleaf'

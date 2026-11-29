@@ -118,9 +118,10 @@ Python版は安定版です。Java版は**SpringBoot**用のルールを追加�
           │               └─build（SKILL.md とナレッジを作る変換スクリプト）
           │
           └─GitHub-Copilot┬──copilot-instructions.md
-                           └──instructions ┬─spd-core.instructions.md
-                                           ├─springboot-java.instructions.md
-                                           └─thymeleaf.instructions.md
+                           ├──instructions ──spd-core.instructions.md
+                           ├──spd-rules ┬─springboot-java.md
+                           │             └─thymeleaf.md
+                           └──CHANGELOG.md（更新履歴。.github には置かない）
 
 ## ルールファイルの使い方
 
