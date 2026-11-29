@@ -292,3 +292,6 @@ try {
 } finally { $fs.Dispose() }
 
 Write-Host ("Claude スキル：SKILL.md {0} 文字、references {1} ファイル、{2}" -f $skill.Length, $outputs.Count, (Split-Path -Leaf $zipPath))
+
+# ---- Eclipse のワークスペース（auto-setup-eclipse-2026）のサンプルプロジェクトの .github へ写す ----
+& (Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))) 'tools/sync-eclipse-workspaces.ps1')
