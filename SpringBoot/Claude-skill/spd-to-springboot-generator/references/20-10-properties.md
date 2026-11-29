@@ -29,13 +29,16 @@
       │    ├─SQL を見やすく整形する　　　　　※または「整形しない」
       │    └─Open Session in View を有効にしない　※または「有効にする」
       │
+      ├─初期データ
+      │    └─SQL で初期データを入力する　　※または「入力しない」
+      │
       └─H2コンソール　　　　　　　　　　　※H2 のときだけ
             ├─H2コンソールを有効にする　　　※または「有効にしない」
             └─パス：/h2-console
 ```
 
-- 見出し（`データベース設定`・`接続`・`接続URL`・`認証情報`・`JPA`・`H2コンソール`）は、設定のキーのプレフィックス
-  （`spring.datasource`・`spring.jpa`・`spring.h2.console`）ごとに分けたものである。見出しそのものは出力しない。
+- 見出し（`データベース設定`・`接続`・`接続URL`・`認証情報`・`JPA`・`初期データ`・`H2コンソール`）は、設定のキーのプレフィックス
+  （`spring.datasource`・`spring.jpa`・`spring.sql.init`・`spring.h2.console`）ごとに分けたものである。見出しそのものは出力しない。
 - オン・オフの項目は **「〜する」「〜しない」** で書く。`有効化`・`無効化`・`表示` などの書き方は、規約に無い書き方として報告する。
 - **書かなかった項目は出力しない**（Spring Boot の既定値になる）。必要な項目だけを書けばよい。
 - 項目名の中の空白の有無は問わない（`SQLログを表示する` は `SQL ログを表示する` と同じ）。
@@ -73,6 +76,8 @@
 | `SQL ログを表示する`／`表示しない` | `spring.jpa.show-sql=true`／`false` |
 | `SQL を見やすく整形する`／`整形しない` | `spring.jpa.properties.hibernate.format_sql=true`／`false` |
 | `Open Session in View を有効にする`／`有効にしない` | `spring.jpa.open-in-view=true`／`false` |
+| `SQL で初期データを入力する` | `spring.jpa.defer-datasource-initialization=true`<br>`spring.sql.init.mode=always`（2行。下の「初期データ」） |
+| `SQL で初期データを入力しない` | `spring.sql.init.mode=never` |
 | `H2コンソールを有効にする`／`有効にしない` | `spring.h2.console.enabled=true`／`false` |
 | `パス：<値>`（`H2コンソール` の下） | `spring.h2.console.path=<値>` |
 | `<設定のキー>：<値>`（`spring.` などで始まるキー） | `<設定のキー>=<値>`（表に無い設定を、キーのまま書いたもの） |
@@ -92,6 +97,21 @@
 - **`※` のコメントは、その直後の項目（行末の `※` はその行の項目）の前の行に、`# <コメント>` として出力する。**
 - 値に `\`・`:`・`=` などの properties の特殊文字が含まれていても、エスケープせずに書かれたまま出力する（パスワードなど）。
   問題になりそうな場合は【確認事項】で知らせる。
+
+### 初期データ
+
+`SQL で初期データを入力する` は、起動のときに `src/main/resources/data.sql` の SQL を実行して、初期データを入れる設定である。
+
+- `spring.jpa.defer-datasource-initialization=true` は、`data.sql` を、Hibernate がテーブルを作った**後で**実行させる。
+  これが無いと、`スキーマ自動生成` でテーブルを作る前に `INSERT` が実行され、起動に失敗する。
+- `spring.sql.init.mode=always` は、PostgreSQL・MySQL でも `data.sql` を実行させる（既定の `embedded` では、H2 などの組み込みの
+  データベースでしか実行されない）。H2 でも、データベースによって出力を変えずに2行とも出力する。
+- `data.sql` の中身はSPDからは生成しない。`data.sql` が参照できない場合は、`src/main/resources/data.sql` に
+  `INSERT` 文を書くことを【確認事項】に1行で書く。
+- `data.sql` は**起動のたびに**実行される。`スキーマ自動生成` が `create`・`create-drop` 以外（`update`・`validate`・`none`）
+  または書かれていない場合は、前の起動で入れた行が残っていて、2回目の起動で主キーの重複などのエラーになることがあるため、
+  生成したうえで【確認事項】で知らせる。
+- `SQL で初期データを入力しない` は `spring.sql.init.mode=never` だけを出力する（`data.sql` があっても実行しない）。
 
 ### 未記入の判定
 
@@ -140,6 +160,9 @@ MySQL：`com.mysql:mysql-connector-j`）が、参照できる `pom.xml` に無�
       │    │  ※トランザクションが終わると EntityManager が閉じる
       │    └─Open Session in View を有効にしない
       │
+      ├─初期データ
+      │    └─SQL で初期データを入力する
+      │
       └─H2コンソール
             ├─H2コンソールを有効にする
             └─パス：/h2-console
@@ -170,6 +193,9 @@ MySQL：`com.mysql:mysql-connector-j`）が、参照できる `pom.xml` に無�
 #       │    │  ※トランザクションが終わると EntityManager が閉じる
 #       │    └─Open Session in View を有効にしない
 #       │
+#       ├─初期データ
+#       │    └─SQL で初期データを入力する
+#       │
 #       └─H2コンソール
 #             ├─H2コンソールを有効にする
 #             └─パス：/h2-console
@@ -183,6 +209,9 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 # トランザクションが終わると EntityManager が閉じる
 spring.jpa.open-in-view=false
+
+spring.jpa.defer-datasource-initialization=true
+spring.sql.init.mode=always
 
 spring.h2.console.enabled=true
 spring.h2.console.path=/h2-console

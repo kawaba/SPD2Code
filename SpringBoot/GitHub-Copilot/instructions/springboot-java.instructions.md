@@ -3,7 +3,7 @@ applyTo: "**/*.java, **/src/main/resources/templates/**/*.html, **/src/main/reso
 description: SPDからSpring Boot（MVC + JPA）のコードを生成する規約。コントローラー・サービス・リポジトリ・エンティティ・フォームと設定ファイル（application.properties）の記法と生成規則。
 ---
 
-<!-- ===== SPRINGBOOT-JAVA v3.0.0 / 2026-11-27 =====
+<!-- ===== SPRINGBOOT-JAVA v3.1.0 / 2026-11-29 =====
      このファイルは Spring Boot 版ワークスペース固有である。SE版・要件定義版には存在しない。
      テンプレート（.html）編集時にも読み込まれるのは、コントローラーとテンプレートが
      互いに依存するためである（copilot-instructions.md `## 11`）。 -->
@@ -1501,6 +1501,7 @@ SPDにインポート文の明示がない場合は、次の優先順位で決�
 - [ ] 設定ファイルのSPDを、`application.properties` の先頭に各行 `# ` を付けて原文のまま残し、項目をSPDの順に、対応表のキーで出力したか。見出し・`データベース`・ドライバークラス名・dialect を出力していないか
 - [ ] 書かれていないオン・オフを出力せず、「〜しない」を `false`、`パスワード：なし` を空の値にしたか。値を言い換えていないか
 - [ ] 値が空の項目を未記入とし、`DB名` が無い・大文字や `-` などを含む `DB名`（生成したうえで）・対応表に無い項目名・そのデータベースに無い接続URLの項目・H2 以外の `H2コンソール`・`スキーマ自動生成` の値に無いもの・プロファイル別のファイル名を【確認事項】で報告したか。ドライバーの依存関係が `pom.xml` に無いことを知らせたか
+- [ ] `SQL で初期データを入力する` から `spring.jpa.defer-datasource-initialization=true` と `spring.sql.init.mode=always` の2行を出力したか。`スキーマ自動生成` が `create`・`create-drop` 以外のときに、起動のたびに `data.sql` が実行されることを【確認事項】で知らせたか
 
 ---
 
@@ -1891,13 +1892,16 @@ public class MemberForm {
       │    ├─SQL を見やすく整形する　　　　　※または「整形しない」
       │    └─Open Session in View を有効にしない　※または「有効にする」
       │
+      ├─初期データ
+      │    └─SQL で初期データを入力する　　※または「入力しない」
+      │
       └─H2コンソール　　　　　　　　　　　※H2 のときだけ
             ├─H2コンソールを有効にする　　　※または「有効にしない」
             └─パス：/h2-console
 ```
 
-- 見出し（`データベース設定`・`接続`・`接続URL`・`認証情報`・`JPA`・`H2コンソール`）は、設定のキーのプレフィックス
-  （`spring.datasource`・`spring.jpa`・`spring.h2.console`）ごとに分けたものである。見出しそのものは出力しない。
+- 見出し（`データベース設定`・`接続`・`接続URL`・`認証情報`・`JPA`・`初期データ`・`H2コンソール`）は、設定のキーのプレフィックス
+  （`spring.datasource`・`spring.jpa`・`spring.sql.init`・`spring.h2.console`）ごとに分けたものである。見出しそのものは出力しない。
 - オン・オフの項目は **「〜する」「〜しない」** で書く。`有効化`・`無効化`・`表示` などの書き方は、規約に無い書き方として報告する。
 - **書かなかった項目は出力しない**（Spring Boot の既定値になる）。必要な項目だけを書けばよい。
 - 項目名の中の空白の有無は問わない（`SQLログを表示する` は `SQL ログを表示する` と同じ）。
@@ -1935,6 +1939,8 @@ public class MemberForm {
 | `SQL ログを表示する`／`表示しない` | `spring.jpa.show-sql=true`／`false` |
 | `SQL を見やすく整形する`／`整形しない` | `spring.jpa.properties.hibernate.format_sql=true`／`false` |
 | `Open Session in View を有効にする`／`有効にしない` | `spring.jpa.open-in-view=true`／`false` |
+| `SQL で初期データを入力する` | `spring.jpa.defer-datasource-initialization=true`<br>`spring.sql.init.mode=always`（2行。下の「初期データ」） |
+| `SQL で初期データを入力しない` | `spring.sql.init.mode=never` |
 | `H2コンソールを有効にする`／`有効にしない` | `spring.h2.console.enabled=true`／`false` |
 | `パス：<値>`（`H2コンソール` の下） | `spring.h2.console.path=<値>` |
 | `<設定のキー>：<値>`（`spring.` などで始まるキー） | `<設定のキー>=<値>`（表に無い設定を、キーのまま書いたもの） |
@@ -1954,6 +1960,21 @@ public class MemberForm {
 - **`※` のコメントは、その直後の項目（行末の `※` はその行の項目）の前の行に、`# <コメント>` として出力する。**
 - 値に `\`・`:`・`=` などの properties の特殊文字が含まれていても、エスケープせずに書かれたまま出力する（パスワードなど）。
   問題になりそうな場合は【確認事項】で知らせる。
+
+### 初期データ
+
+`SQL で初期データを入力する` は、起動のときに `src/main/resources/data.sql` の SQL を実行して、初期データを入れる設定である。
+
+- `spring.jpa.defer-datasource-initialization=true` は、`data.sql` を、Hibernate がテーブルを作った**後で**実行させる。
+  これが無いと、`スキーマ自動生成` でテーブルを作る前に `INSERT` が実行され、起動に失敗する。
+- `spring.sql.init.mode=always` は、PostgreSQL・MySQL でも `data.sql` を実行させる（既定の `embedded` では、H2 などの組み込みの
+  データベースでしか実行されない）。H2 でも、データベースによって出力を変えずに2行とも出力する。
+- `data.sql` の中身はSPDからは生成しない。`data.sql` が参照できない場合は、`src/main/resources/data.sql` に
+  `INSERT` 文を書くことを【確認事項】に1行で書く。
+- `data.sql` は**起動のたびに**実行される。`スキーマ自動生成` が `create`・`create-drop` 以外（`update`・`validate`・`none`）
+  または書かれていない場合は、前の起動で入れた行が残っていて、2回目の起動で主キーの重複などのエラーになることがあるため、
+  生成したうえで【確認事項】で知らせる。
+- `SQL で初期データを入力しない` は `spring.sql.init.mode=never` だけを出力する（`data.sql` があっても実行しない）。
 
 ### 未記入の判定
 
@@ -2002,6 +2023,9 @@ MySQL：`com.mysql:mysql-connector-j`）が、参照できる `pom.xml` に無�
       │    │  ※トランザクションが終わると EntityManager が閉じる
       │    └─Open Session in View を有効にしない
       │
+      ├─初期データ
+      │    └─SQL で初期データを入力する
+      │
       └─H2コンソール
             ├─H2コンソールを有効にする
             └─パス：/h2-console
@@ -2032,6 +2056,9 @@ MySQL：`com.mysql:mysql-connector-j`）が、参照できる `pom.xml` に無�
 #       │    │  ※トランザクションが終わると EntityManager が閉じる
 #       │    └─Open Session in View を有効にしない
 #       │
+#       ├─初期データ
+#       │    └─SQL で初期データを入力する
+#       │
 #       └─H2コンソール
 #             ├─H2コンソールを有効にする
 #             └─パス：/h2-console
@@ -2045,6 +2072,9 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 # トランザクションが終わると EntityManager が閉じる
 spring.jpa.open-in-view=false
+
+spring.jpa.defer-datasource-initialization=true
+spring.sql.init.mode=always
 
 spring.h2.console.enabled=true
 spring.h2.console.path=/h2-console
@@ -2099,3 +2129,4 @@ spring.datasource.url=jdbc:postgresql://localhost:5432/bookstore
 | 2.17.0 | 2026-11-26 | 設定ファイルの `DB名` は、英小文字・数字・`_` で書き、英小文字で始めるとした（`## 20.10`）。大文字・`-`・日本語などを含む場合は、名前を直さずに生成したうえで【確認事項】で勧める（PostgreSQL は接続URLの名前の大文字・小文字を区別するが、引用符なしの `CREATE DATABASE` は小文字で作るため、また MySQL・H2 では OS によって区別が変わるため）。チェックリストの項目を改めた（`## 20.8`） |
 | 2.18.0 | 2026-11-27 | コントローラーの `処理` に、フォーム型と変数名を省いた `エンティティ<変数>をフォームに詰め替える` を加えた（`## 20.2`）。フォーム型は変数の型を対象にするサービスの `詰め替え` から、変数名はフォーム型の先頭を小文字にした名前で決め、決められない場合は生成せず報告する。フォームからエンティティへの詰め替えは、`copyFormToEntity` が `private` でサービスの `新規作成`・`更新` の中で使うものなので、コントローラーには書けないことを明記した。チェックリストに1項目追加した（`## 20.8`） |
 | 3.0.0 | 2026-11-27 | **エンティティのフィールドのマーカーを、フィールドの枝の上の行に書く記法に変えた**（`## 20.5`）。生成される Java のコードで、アノテーションがフィールドの上に並ぶのと同じ並びにするためである。マーカーの行はフィールドの枝のすぐ上に枝を付けずに書き、その上は `フィールド` の行・空行・`※` の行に限る（フィールドの枝のすぐ下にあると、前と次のどちらのフィールドに付けるのか見分けられないため）。マーカーの行と枝の間に空行を挟まない。1行に複数書いてもよい。以前の、フィールドの行の中に書く書き方（`番号：@主キー Long id`）は、規約に無い書き方として報告する（`## 20.1`）。`関連` の書き方は変えない。フォームの検証は従来どおり変数名の後か下の行に書き、フィールドの上の行に書いた検証は報告するとし、エンティティとの違いの理由を改めた（`## 20.6`）。記法例と完全な変換例を改め（`## 20.9`）、チェックリストに1項目追加し、1項目を改めた（`## 20.8`） |
+| 3.1.0 | 2026-11-29 | 設定ファイルに見出し `初期データ` と項目 `SQL で初期データを入力する`／`入力しない` を加えた（`## 20.10`）。`入力する` は `spring.jpa.defer-datasource-initialization=true` と `spring.sql.init.mode=always` の2行を出力し、`data.sql` をテーブルの作成後に、どのデータベースでも実行させる。`入力しない` は `spring.sql.init.mode=never` を出力する。`スキーマ自動生成` が `create`・`create-drop` 以外のときは、起動のたびに `data.sql` が実行されることを【確認事項】で知らせる。生成例とチェックリスト（`## 20.8`）に反映 |

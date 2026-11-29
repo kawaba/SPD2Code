@@ -260,6 +260,7 @@ nav.back.bottom { margin: 24pt 0 0; padding-top: 9pt; border-top: 1px solid #d8e
 <li><a href="#81-基本の形">8.1 基本の形</a></li>
 <li><a href="#82-データベースごとの接続url">8.2 データベースごとの接続URL</a></li>
 <li><a href="#83-jpa-と-h2コンソールの項目">8.3 JPA と H2コンソールの項目</a></li>
+<li><a href="#84-初期データ">8.4 初期データ</a></li>
 </ul>
 </li>
 <li><a href="#第9章-まとめ">第9章 まとめ</a>
@@ -1792,6 +1793,31 @@ spring.jpa.open-in-view=false
 <li><strong>Open Session in View</strong> を有効にしないと、トランザクション（サービスのメソッド）が終わった後にデータベースを読みに行けなくなります。必要なデータはサービスの中で読んでおきます。</li>
 <li>表に無い設定は、<code>spring.jpa.properties.hibernate.jdbc.batch_size：50</code> のように、設定のキーをそのまま書きます。</li>
 </ul>
+<h3 id="84-初期データ"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">8.4 初期データ</a></h3>
+<p>起動したときに、テーブルに最初のデータ（初期データ）を入れておけます。
+初期データは <code>src/main/resources/data.sql</code> に <code>INSERT</code> 文で書き、SPD には <code>初期データ</code> の見出しの下に <strong><code>SQL で初期データを入力する</code></strong> と書きます。<code>初期データ</code> は <code>JPA</code> と <code>H2コンソール</code> の間に置きます。</p>
+<pre><code>      ├─JPA
+      │    ├─スキーマ自動生成：create-drop
+      │    └─Open Session in View を有効にしない
+      │
+      ├─初期データ
+      │    └─SQL で初期データを入力する
+      │
+      └─H2コンソール
+</code></pre>
+<pre><code>spring.jpa.defer-datasource-initialization=true
+spring.sql.init.mode=always
+</code></pre>
+<pre><code>INSERT INTO member (name, email) VALUES (&#39;山田太郎&#39;, &#39;yamada@example.com&#39;);
+INSERT INTO member (name, email) VALUES (&#39;佐藤花子&#39;, &#39;sato@example.com&#39;);
+</code></pre>
+<ul>
+<li><strong><code>data.sql</code> は、テーブルが作られた後で実行されます。</strong> <code>spring.jpa.defer-datasource-initialization=true</code> が、Hibernate がテーブルを作るまで待たせるからです。</li>
+<li><strong><code>spring.sql.init.mode=always</code> で、PostgreSQL・MySQL でも <code>data.sql</code> が実行されます。</strong> これが無いと、H2 のときしか実行されません。</li>
+<li><code>data.sql</code> の中身は SPD からは生成されません。自分で書きます。</li>
+<li><strong><code>data.sql</code> は起動のたびに実行されます。</strong> <code>スキーマ自動生成</code> が <code>create-drop</code>（または <code>create</code>）なら毎回テーブルが作り直されるので問題ありませんが、<code>update</code> などではデータが残っているので、2回目の起動で同じデータを入れようとしてエラーになることがあります。そのときは報告されます。</li>
+<li>入れたくないときは <code>SQL で初期データを入力しない</code> と書きます（<code>spring.sql.init.mode=never</code>）。</li>
+</ul>
 <hr />
 <h2 id="第9章-まとめ"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">第9章 まとめ</a></h2>
 <h3 id="91-よくある間違い"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">9.1 よくある間違い</a></h3>
@@ -1949,7 +1975,7 @@ spring.jpa.open-in-view=false
 </tr>
 <tr>
 <td><code>設定ファイル：</code></td>
-<td><code>データベース設定</code> の下に <code>データベース</code>・<code>接続</code>（<code>接続URL</code>・<code>認証情報</code>）・<code>JPA</code>・<code>H2コンソール</code></td>
+<td><code>データベース設定</code> の下に <code>データベース</code>・<code>接続</code>（<code>接続URL</code>・<code>認証情報</code>）・<code>JPA</code>・<code>初期データ</code>・<code>H2コンソール</code></td>
 </tr>
 </tbody>
 </table>
