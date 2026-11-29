@@ -6,8 +6,8 @@
 #   powershell -ExecutionPolicy Bypass -File build-claude.ps1
 #
 # 出力（Python/Claude-skill フォルダー）:
-#   spd-to-python-generator/SKILL.md                  ← Gemini の SKILL.md（description・知識ファイルの参照を書き換え、更新履歴を外す）
-#   spd-to-python-generator/references/*.md           ← 変換パターン集を節ごとに分けたものと、更新履歴（history.md）
+#   spd-to-python-generator/SKILL.md                  ← Gemini の SKILL.md（description・知識ファイルの参照を書き換える）
+#   spd-to-python-generator/references/*.md           ← 変換パターン集を節ごとに分けたもの
 #   spd-to-python-generator.zip                       ← claude.ai にアップロードするファイル
 #   requirements-to-python-generator/SKILL.md         ← Gemini の SKILL.md（description だけを書き換える）
 #   requirements-to-python-generator.zip
@@ -15,7 +15,8 @@
 # 行う変換（spd-to-python-generator）:
 #   - 変換パターン集の先頭の見出しと説明を取り除き、節ごとのファイルに分ける（$rules）
 #   - 「知識ファイル「spd-pattern-python-code.md」の 1.6節」を「`references/1-6-function.md` の 1.6節」に置き換える
-#   - SKILL.md の第10章を「変換パターン集（references）」（references-section.md）に差し替え、第11章（更新履歴）を history.md に移す
+#   - SKILL.md の第10章を「変換パターン集（references）」（references-section.md）に差し替える
+#   （更新履歴は 2026-11-29 から Python/Gemini-skill/CHANGELOG.md にあり、スキルには含めない）
 #
 # 分け方（$rules）にない「## 」「### 」の見出しが変換パターン集に増えたら、エラーで止まる。$rules に足すこと。
 # このスクリプトは UTF-8（BOM付き）で保存すること（Windows PowerShell 5.1 が日本語を正しく読むため）。
@@ -125,8 +126,8 @@ function Get-Version([string]$text, [string]$pattern, [string]$what) {
     return $m.Groups[1].Value
 }
 $vars = @{
-    SKILL   = Get-Version $skill   '（v(\d+\.\d+\.\d+) — 更新履歴は第11章を参照）' 'SKILL.md'
-    PATTERN = Get-Version $pattern '（v(\d+\.\d+\.\d+) — 更新履歴は第4章を参照）'  'spd-pattern-python-code.md'
+    SKILL   = Get-Version $skill   '（v(\d+\.\d+\.\d+) — 更新履歴はこのスキルには含めない）' 'SKILL.md'
+    PATTERN = Get-Version $pattern '（v(\d+\.\d+\.\d+) — 更新履歴はこのスキルには含めない）' 'spd-pattern-python-code.md'
 }
 
 # ---- 変換パターン集を節ごとに分ける ----
@@ -138,10 +139,6 @@ if (-not $head.Contains('本ファイルは変換の**参照表**であり、設
     throw '変換パターン集の冒頭の説明が変わっています（references-section.md も直すこと）'
 }
 $body = $pattern.Substring($i + 1)
-$j = $body.IndexOf("`n## 4. 更新履歴`n")
-if ($j -lt 0) { throw '変換パターン集に「## 4. 更新履歴」がありません' }
-$patternHistory = $body.Substring($j + "`n## 4. 更新履歴`n".Length).Trim("`n")
-$body = $body.Substring(0, $j)
 
 # 1組だけのときは先頭に「,」を付ける（付けないと PowerShell が1段の配列にしてしまい、1文字ずつ置き換わる）
 $body = Edit-Pairs $body @(
@@ -180,22 +177,7 @@ foreach ($name in $order) {
 }
 
 # ---- SKILL.md ----
-$k = $skill.IndexOf("`n## 11. 更新履歴`n")
-if ($k -lt 0) { throw 'SKILL.md に「## 11. 更新履歴」がありません' }
-$skillHistory = $skill.Substring($k + "`n## 11. 更新履歴`n".Length).Trim("`n")
-$skill = [regex]::Replace($skill.Substring(0, $k), '(\n---\s*)+\z', '').TrimEnd("`n") + "`n"
-
-$outputs['references/history.md'] = (@(
-    '# 更新履歴',
-    '',
-    '## SKILL.md（SPDからのPythonコード生成）',
-    '',
-    $skillHistory,
-    '',
-    '## spd-pattern-python-code.md（SPD→Python変換パターン集）',
-    '',
-    $patternHistory
-) -join "`n") + "`n"
+$skill = [regex]::Replace($skill, '(\n---\s*)+\z', '').TrimEnd("`n") + "`n"
 
 $oldChapter10 = @(
     '## 10. 知識ファイル',
@@ -208,7 +190,6 @@ $oldChapter10 = @(
 
 $skill = Set-Description $skill $spdName
 $skill = Edit-Pairs $skill @(
-    @('— 更新履歴は第11章を参照）', '— 更新履歴は `references/history.md` を参照）'),
     @('4. この指示および知識ファイル', '4. この指示および変換パターン集（`references/`）'),
     @($oldChapter10, '{{CHAPTER10}}')
 ) 'SKILL.md'
@@ -225,7 +206,6 @@ foreach ($name in $order) {
     $h = ($headings[$name] | ForEach-Object { '`' + $_ + '`' }) -join '・'
     $table.Add("| ``references/$name`` | $h |")
 }
-$table.Add('| `references/history.md` | 更新履歴（`SKILL.md`・変換パターン集） |')
 $section = Read-Text (Join-Path $buildDir 'references-section.md')
 $section = $section.Replace('{{TABLE}}', ($table -join "`n"))
 foreach ($v in $vars.Keys) { $section = $section.Replace("{{$v}}", $vars[$v]) }

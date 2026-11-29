@@ -86,7 +86,8 @@ Python版は安定版です。Java版は**SpringBoot**用のルールを追加�
       │  │               ├─ガイドライン.txt
       │  │               └─pom.xml
       │  │
-      │  └─GitHub-Copilot──copilot-instructions.md
+      │  └─GitHub-Copilot┬─copilot-instructions.md
+      │                  └─CHANGELOG.md（更新履歴。.github には置かない）
       │
       ├─Python
       │  ├─Claude-skill ┬─spd-to-python-generator.zip（claude.ai に登録するファイル）
@@ -99,9 +100,11 @@ Python版は安定版です。Java版は**SpringBoot**用のルールを追加�
       │  ├─Gemini-skill ┬─HowToGemini.html
       │  │               ├─spd-to-python-generator ┬─SKILL.md
       │  │               │                          └─spd-pattern-python-code.md
-      │  │               └─requirements-to-python-generator──SKILL.md
+      │  │               ├─requirements-to-python-generator──SKILL.md
+      │  │               └─CHANGELOG.md（更新履歴。アップロードしない）
       │  │
-      │  └─GitHub-Copilot──copilot-instructions.md
+      │  └─GitHub-Copilot┬─copilot-instructions.md
+      │                  └─CHANGELOG.md（更新履歴。.github には置かない）
       │
       └─SpringBoot
           ├─Claude-skill ┬─spd-to-springboot-generator.zip（claude.ai に登録するファイル）
