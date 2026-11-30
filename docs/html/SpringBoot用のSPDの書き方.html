@@ -1038,6 +1038,7 @@ public void deleteById(Long id) {
 <p>（<code>E</code> はエンティティ、<code>K</code> は主キーの型、<code>F</code> はフォームの型です）</p>
 <ul>
 <li><strong>書いた項目だけが作られます。</strong></li>
+<li><code>検索メソッド</code> を書いても、リポジトリに検索メソッド（<code>検索メソッド</code> の行と <code>メソッド：</code>）が1つも無ければ、何も作られません。エラーにはならないので、スケルトンの <code>検索メソッド</code> の行は残したままで構いません。</li>
 <li><strong><code>主キーで検索</code> は、見つからなければエラーの画面になります。</strong> 一覧のリンクから開く編集画面のように、アプリが渡した id で探すためのものだからです（見つからないのは、他の人が削除したなどの異常なときです）。利用者が入力した値で探す画面には、4.2 の検索メソッドを使います。</li>
 <li><strong>フォームの型は、書かなければ「エンティティ名＋<code>Form</code>」になります</strong>（<code>Book</code> → <code>BookForm</code>）。
 別の名前のフォームを使うときだけ、<code>新規作成 ← BookCreateForm</code> のように書きます。</li>
