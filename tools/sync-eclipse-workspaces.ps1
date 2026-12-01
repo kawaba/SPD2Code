@@ -4,6 +4,8 @@
 #
 #   Java     → eclipse-2026\workspace\basic\.github
 #   SpringBoot → eclipse-2026\workspace_spring\sample\.github
+#   css\style.css → eclipse-2026\workspace_spring\sample\src\main\resources\static\css\style.css
+#                   （Thymeleaf テンプレート用の CSS。.github と違い、フォルダの他のファイルは消さない）
 #
 # 使い方（どこからでもよい）:
 #   powershell -ExecutionPolicy Bypass -File I:\SPD2Code\tools\sync-eclipse-workspaces.ps1
@@ -49,6 +51,12 @@ $map = @{
         'Gemini-skill\ガイドライン-Thymeleaf.txt'     = 'SpringBoot\Gemini-skill\ガイドライン-Thymeleaf.txt'
         'Gemini-skill\pom.xml'                        = 'SpringBoot\Gemini-skill\pom.xml'
     }
+}
+
+# .github の外に写す1つずつのファイル：コピー先（auto-setup-eclipse-2026 からの相対パス） = コピー元
+# コピー先のフォルダにある他のファイルは消さない。プロジェクト（コピー先の最初の3階層）が無ければ写さない。
+$singles = [ordered]@{
+    'eclipse-2026\workspace_spring\sample\src\main\resources\static\css\style.css' = 'css\style.css'
 }
 
 if (-not (Test-Path -LiteralPath $Target)) {
@@ -100,6 +108,22 @@ foreach ($ws in $map.Keys) {
             Write-Host ("削除  $ws\" + $d.FullName.Substring($dest.Length + 1) + '\')
         }
     }
+}
+
+foreach ($rel in $singles.Keys) {
+    $project = Join-Path $Target (($rel -split '\\')[0..2] -join '\')
+    if (-not (Test-Path -LiteralPath $project)) {
+        Write-Host "同期しません（プロジェクトが無い）: $rel"
+        continue
+    }
+    $src = Join-Path $repo $singles[$rel]
+    if (-not (Test-Path -LiteralPath $src)) { throw "コピー元がありません: $src" }
+    $to = Join-Path $Target $rel
+    if (Test-SameFile $src $to) { continue }
+    New-Item -ItemType Directory -Path (Split-Path -Parent $to) -Force | Out-Null
+    Copy-Item -LiteralPath $src -Destination $to -Force
+    Write-Host "更新  $rel"
+    $changed++
 }
 
 if ($changed -eq 0) {
