@@ -1,4 +1,4 @@
-<!-- ===== SPRINGBOOT-JAVA v3.1.2 / 2026-11-30 =====
+<!-- ===== SPRINGBOOT-JAVA v3.2.0 / 2026-12-01 =====
      このファイルは Spring Boot 版ワークスペース固有である。SE版・要件定義版には存在しない。
      .github/spd-rules/ に置き、自動では読み込ませない。該当するSPDから生成するときに、
      Copilot がこのファイルを読む（copilot-instructions.md `## 10`）。
@@ -891,7 +891,7 @@ JPQL が処理の本体に当たるからである。
 | `@文字数(N)` | `@Column(length = N)`（文字列の長さの上限） |
 | `@精度(P, S)` | `@Column(precision = P, scale = S)`（全体の桁数 P、小数点以下の桁数 S） |
 | `@列名(x)` | `@Column(name = "x")` |
-| `@値コレクション` | `@ElementCollection` |
+| `@値コレクション` | `@ElementCollection(fetch = FetchType.EAGER)` |
 | （マーカーなし） | アノテーションを付けない |
 
 - 複数のマーカーは1つの `@Column` にまとめる（`@必須 @一意` → `@Column(nullable = false, unique = true)`。
@@ -909,6 +909,10 @@ JPQL が処理の本体に当たるからである。
 - `@値コレクション` には `@CollectionTable`・`@Column` を付けず、テーブル名・列名はJPAの既定の命名に任せる。
   他のマーカー（`@必須`・`@一意` など）と組み合わせてはならない。組み合わされていた場合は生成せず、
   `## 0.8` の報告の【確認事項】に載せること。
+- `@値コレクション` は**必ず即時読み込み（`fetch = FetchType.EAGER`）にする。** `@ElementCollection` の既定は遅延読み込みで、
+  `Open Session in View を有効にしない`（`## 20.10`）とき、サービスのトランザクションの外（コントローラーでのフォームへの
+  詰め替えや、テンプレートでの表示）で中身に触れると `LazyInitializationException` になるためである。
+  値コレクションは件数が少なく、エンティティと一緒に使う値なので、即時読み込みにしても害は小さい。1つのエンティティに複数あってもよい。
 - 日付・時刻のフィールドは `java.time` の型（`LocalDate`・`LocalDateTime`・`LocalTime` など）で書き、
   **アノテーションを付けない。** 型から保存形式が決まるため、`@Temporal` は不要である
   （`java.time` の型に付けると、Hibernate 6 では起動時にエラーになる）。
@@ -1468,7 +1472,7 @@ SPDにインポート文の明示がない場合は、次の優先順位で決�
 - [ ] `@自動採番` を `@主キー` の `Long`・`Integer` だけに付けたか。`@文字数(N)` を `String`、`@精度(P, S)` を `BigDecimal` だけに付け、ほかを報告したか
 - [ ] 主キーを対象とするエンティティの `等値判定` を、id が `null` でないときだけ等しいとする `equals` と、一定の値を返す `hashCode` で生成したか
 - [ ] `多対一`・`一対一` の関連に `fetch = FetchType.LAZY` を付けたか
-- [ ] `@値コレクション` のフィールドに `@ElementCollection` だけを付けたか
+- [ ] `@値コレクション` のフィールドに `@ElementCollection(fetch = FetchType.EAGER)` だけを付けたか
 - [ ] 日付・時刻のフィールドに `@Temporal` を付けていないか。`Date`・`Calendar` が書かれていた場合、生成せずに報告したか
 
 ### フォーム（`## 20.6`）

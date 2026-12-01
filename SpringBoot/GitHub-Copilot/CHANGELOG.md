@@ -82,6 +82,7 @@ SE版にも同じ変更を反映し、`SPD-CORE` マーカーの版数を揃え�
 | 3.1.0 | 2026-11-29 | 設定ファイルに見出し `初期データ` と項目 `SQL で初期データを入力する`／`入力しない` を加えた（`## 20.10`）。`入力する` は `spring.jpa.defer-datasource-initialization=true` と `spring.sql.init.mode=always` の2行を出力し、`data.sql` をテーブルの作成後に、どのデータベースでも実行させる。`入力しない` は `spring.sql.init.mode=never` を出力する。`スキーマ自動生成` が `create`・`create-drop` 以外のときは、起動のたびに `data.sql` が実行されることを【確認事項】で知らせる。生成例とチェックリスト（`## 20.8`）に反映 |
 | 3.1.1 | 2026-11-29 | `.github/spd-rules/springboot-java.md` に移した（旧 `.github/instructions/springboot-java.instructions.md`）。Eclipse の Copilot は `applyTo` を見ずに `instructions` の規約をすべて読み込み、4つの規約がそろうと依頼文を読まずに答えるようになったため、自動では読み込ませず、該当するSPDから生成するときに読ませる（`copilot-instructions.md` v1.11.0 の `## 10`）。先頭の `applyTo` などの設定部分を削除し、更新履歴をこのファイル（`CHANGELOG.md`）に移した。規約の中身は変えていない |
 | 3.1.2 | 2026-11-30 | サービスの `自動生成` の `検索メソッド`（`←` を付けない書き方）で、リポジトリに対象のメソッド（`検索メソッド` の行と `メソッド：`）が1つも無い場合は、何も生成せず、エラーにも【確認事項】にもしないと明記した（`## 20.3`）。スケルトンに `検索メソッド` の行が最初から入っているため、生成のたびに扱いが変わらないようにする |
+| 3.2.0 | 2026-12-01 | `@値コレクション` から生成するアノテーションを `@ElementCollection(fetch = FetchType.EAGER)` に変えた（`## 20.5`）。既定の遅延読み込みでは、設定ファイルの例どおり `Open Session in View を有効にしない` とき、一覧のテンプレートや、コントローラーでのフォームへの詰め替えで `LazyInitializationException` になったため。`List` の値コレクションが1つのエンティティに2つあっても起動・表示できることを確かめた。チェックリスト（`## 20.8`）に反映 |
 
 ## spd-rules/thymeleaf.md
 

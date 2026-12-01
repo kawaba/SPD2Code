@@ -71,7 +71,7 @@
 | `@文字数(N)` | `@Column(length = N)`（文字列の長さの上限） |
 | `@精度(P, S)` | `@Column(precision = P, scale = S)`（全体の桁数 P、小数点以下の桁数 S） |
 | `@列名(x)` | `@Column(name = "x")` |
-| `@値コレクション` | `@ElementCollection` |
+| `@値コレクション` | `@ElementCollection(fetch = FetchType.EAGER)` |
 | （マーカーなし） | アノテーションを付けない |
 
 - 複数のマーカーは1つの `@Column` にまとめる（`@必須 @一意` → `@Column(nullable = false, unique = true)`。
@@ -89,6 +89,10 @@
 - `@値コレクション` には `@CollectionTable`・`@Column` を付けず、テーブル名・列名はJPAの既定の命名に任せる。
   他のマーカー（`@必須`・`@一意` など）と組み合わせてはならない。組み合わされていた場合は生成せず、
   `## 0.8` の報告の【確認事項】に載せること。
+- `@値コレクション` は**必ず即時読み込み（`fetch = FetchType.EAGER`）にする。** `@ElementCollection` の既定は遅延読み込みで、
+  `Open Session in View を有効にしない`（`## 20.10`）とき、サービスのトランザクションの外（コントローラーでのフォームへの
+  詰め替えや、テンプレートでの表示）で中身に触れると `LazyInitializationException` になるためである。
+  値コレクションは件数が少なく、エンティティと一緒に使う値なので、即時読み込みにしても害は小さい。1つのエンティティに複数あってもよい。
 - 日付・時刻のフィールドは `java.time` の型（`LocalDate`・`LocalDateTime`・`LocalTime` など）で書き、
   **アノテーションを付けない。** 型から保存形式が決まるため、`@Temporal` は不要である
   （`java.time` の型に付けると、Hibernate 6 では起動時にエラーになる）。

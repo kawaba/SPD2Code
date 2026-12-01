@@ -460,7 +460,7 @@ public class Member {
 <tr>
 <td><code>@値コレクション</code></td>
 <td>文字列などのリスト・セット</td>
-<td><code>@ElementCollection</code></td>
+<td><code>@ElementCollection(fetch = FetchType.EAGER)</code></td>
 </tr>
 </tbody>
 </table>
@@ -475,6 +475,7 @@ public class Member {
 <li><strong><code>@自動採番</code> は、<code>@主キー</code> を付けた <code>Long</code>（または <code>Integer</code>）のフィールドに付けます。</strong></li>
 <li><code>@文字数</code> は <code>String</code> に、<code>@精度</code> は <code>BigDecimal</code> に付けます。ほかの型に付けると報告されます。金額のように小数の桁が決まっている値は、上の行に <code>@精度(8, 2)</code> を書き、<code>年会費：BigDecimal annualFee</code> とします。</li>
 <li><strong>日付・時刻は <code>LocalDate</code>・<code>LocalDateTime</code>・<code>LocalTime</code> で書きます。</strong> 古い <code>Date</code>・<code>Calendar</code> は使えません。</li>
+<li><code>@値コレクション</code> の中身は、エンティティと一緒に読み込まれます（即時読み込み）。そのため、画面の表示やフォームへの詰め替えで、そのまま使えます。</li>
 </ul>
 <h3 id="23-関連"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">2.3 関連</a></h3>
 <p>ほかのエンティティとのつながりは、<strong><code>関連</code></strong> に <strong><code>&lt;説明&gt;：&lt;種類&gt; &lt;型&gt; &lt;変数名&gt;</code></strong> と書きます。</p>
