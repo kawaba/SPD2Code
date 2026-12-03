@@ -368,6 +368,42 @@ public class ListAggregation {
 <li>SPD は分けられず、1か所にまとめて置かれます。コードからコピーして、SPD エディタに戻せます。</li>
 <li><code>import</code> 文は自動で補われるので、SPD に書く必要はありません。</li>
 </ul>
+<p><strong>パッケージとクラス名は、タイトル行の前の <code>※</code> の行で指定できます。</strong> Eclipse の外（Claude や Gemini のスキル）でコードを作るとき、Eclipse で作ったファイルと名前をそろえるのに使います。</p>
+<pre><code>※chap_01/Exam01
+リストの要素を集計する
+  ├─整数のリストを作成して、変数listに代入する
+  …
+</code></pre>
+<pre class="java"><code class="language-java">/*
+※chap_01/Exam01
+リストの要素を集計する
+  …
+*/
+
+package chap_01;
+
+import java.util.List;
+
+public class Exam01 {
+    …
+}
+</code></pre>
+<table>
+<thead>
+<tr><th>書き方</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>※chap_01/Exam01</code></td><td>パッケージ <code>chap_01</code> のクラス <code>Exam01</code></td></tr>
+<tr><td><code>※/Exam01</code></td><td>クラス名だけ（<code>package</code> 文は書かれない）</td></tr>
+<tr><td><code>※chap_01</code></td><td>パッケージだけ（クラス名はタイトルから決まる）</td></tr>
+</tbody>
+</table>
+<ul>
+<li><code>Exam01.java</code> のように <code>.java</code> を付けてもかまいません。</li>
+<li>この行は <code>//</code> のコメントにはなりません。指定が無いときは <code>package</code> 文は書かれず、クラス名はタイトルから決まります。</li>
+<li><code>クラス：Member</code> のような型定義の SPD では、クラス名はタイトルで決まるので、パッケージだけを書けば十分です。</li>
+<li>Copilot で既にあるファイルに書き込むときは、ファイルのパッケージとクラス名が優先されます。</li>
+</ul>
 <h3 id="15-書きかけの部分はコードにならない"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">1.5 書きかけの部分はコードにならない</a></h3>
 <p><strong><code>★</code> を含む行</strong>や、中身の無い <code>処理</code> があるメソッドは、<strong>書きかけ</strong>とみなされ、コードが作られません。
 推測で補われることはなく、代わりに次のようなコメント1行が置かれます。</p>
