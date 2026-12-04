@@ -105,7 +105,7 @@ description: SPD（構造化プログラム設計図）から、Spring Bootの�
 | `references/30-9-example.md` | `30.9 完全な変換例` |
 | `references/pom.xml` | 依存ライブラリの見本 |
 
-元の規約：`copilot-instructions.md` v1.11.0、SPD-CORE v2.19.0、SPRINGBOOT-JAVA v3.3.0、THYMELEAF v8.8.1
+元の規約：`copilot-instructions.md` v1.12.0、SPD-CORE v2.20.0、SPRINGBOOT-JAVA v3.3.0、THYMELEAF v8.8.1
 
 # スキルでの運用（`## 10`）
 
@@ -299,6 +299,7 @@ SPDのタイトル行より前にある `※` の行のうち、`※` の後（�
 - [ ] 変数名・型がSPDの指定通りか
 - [ ] 出力書式（"〇〇=△△"等）が忠実に再現されているか
 - [ ] 例外処理がSPDの指示通りか（握りつぶしになっていないか）
+- [ ] `〇─try:`・`〇─catch:`・`〇─finally:` を `## 9.4` の表のとおりに生成したか。`〇─catch:` の右が空なら `catch (Exception e)`、変数を省いたら `e` を補い、書かれた変数名はそのまま使い、`(A, B) 変数` は `catch (A | B 変数)` にしたか。全角のコロン・カッコ・スペースも同じに読んだか（`## 9.4`）
 - [ ] try-with-resourcesが使えるリソースで使われているか
 - [ ] 不要なフィールドやメソッドを追加していないか
 - [ ] Java 21以降の現代的な構文で書かれているか

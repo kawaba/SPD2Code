@@ -1,6 +1,6 @@
 # SPD → Python 変換パターン集（知識ファイル）
 
-（v2.1.1 — 更新履歴はこのスキルには含めない）
+（v2.2.0 — 更新履歴はこのスキルには含めない）
 
 本ファイルは、SPDからPythonコードを生成するスキルの知識ファイルである。
 スキルの指示書（`SKILL.md`）のルールと合わせて使い、生成方法に迷った場合はここの対応例に従う。
@@ -189,13 +189,37 @@ while True:
 
 ### 1.4 例外処理（`〇`）
 
-#### 1.4.1 パターンA：try / except
+例外処理は `〇─try:`・`〇─except:`・`〇─else:`・`〇─finally:` の枝を同じ縦線の上に並べて書き、それぞれの処理は子ノードに書く。
+
+| SPDの書き方 | 生成するPython |
+|---|---|
+| `〇─try:`（右が空） | `try:` |
+| `〇─try: with＋リソース`（言葉で書いても式で書いてもよい） | `try:` の中に `with` 文を置く（パターンB） |
+| `〇─except: 例外クラス 変数` | `except 例外クラス as 変数:`（SPDには `as` を書かない） |
+| `〇─except: 例外クラス`（変数を省く） | `except 例外クラス as error:`（`as error` を補う） |
+| `〇─except:`（右が空） | ファイル入出力の `try` では `SKILL.md` 第8章の例外（下記）、それ以外は `except Exception as error:` |
+| `〇─except: (例外クラスA, 例外クラスB) 変数` | `except (例外クラスA, 例外クラスB) as 変数:`（変数を省けば `as error` を補う） |
+| `〇─else:` | `else:`（例外が起きなかったときの処理） |
+| `〇─finally:` | `finally:` |
+
+- **変数名はSPDのとおりに使う**（`e` と書かれていれば `as e`。`error` に読み替えない）。
+- `〇─except:` の右が空で、`try` の中でファイルを読み書きする場合は、次の例外を捕捉する。
+  - テキスト入力：`(OSError, UnicodeDecodeError)`。テキスト出力：`(OSError, UnicodeEncodeError)`。入力と出力の両方を行う場合は `(OSError, UnicodeDecodeError, UnicodeEncodeError)`。
+  - `csv` モジュールを使う場合は、さらに `csv.Error` を加える。
+- `〇─except:` の枝は複数並べてよい。SPDの順に `except` 節を並べる。
+- **全角と半角は区別しない。** `〇─try：`・`〇─except：（OSError，UnicodeDecodeError）　e` のように、コロン・カッコ・区切りのスペースが全角でも同じに読む。
+- **旧記法も使える。** コロンの無い `〇─try` は `〇─try:` と同じに読む。`〇─except 例外クラス as e:`（`as` とコロンを書く形）は、`〇─except: 例外クラス e` と同じに読む。
+- 例外を発生させるときの動詞は「発生させる」「投げる」のどちらでもよい。メッセージは同じ行に `ValueError("…")を発生させる` と書いても、子ノードに「エラーメッセージは … とする」と書いてもよい（どちらも `raise ValueError("…")`）。
+
+#### 1.4.1 パターンA：try / except / finally
 
 ```text
 └─ 〇─try:
      │   └─ 通常処理
-     〇─except (OSError, UnicodeDecodeError) as e:
-          └─ "ファイル入力エラー"と表示する
+     〇─except: (OSError, UnicodeDecodeError) error
+     │    └─ "ファイル入力エラー"と表示する
+     〇─finally:
+          └─ "処理を終わります"と表示する
 ```
 
 ```python
@@ -203,9 +227,9 @@ try:
     通常処理
 except (OSError, UnicodeDecodeError) as error:
     print("ファイル入力エラー")
+finally:
+    print("処理を終わります")
 ```
-
-SPDの `as e` は、生成コードでは `as error` とする。
 
 #### 1.4.2 パターンB：with文を含むtry
 
@@ -213,7 +237,7 @@ SPDの `as e` は、生成コードでは `as error` とする。
 └─ 〇─try: with文で、pathの入力用ファイルオブジェクトをfile_objにセットする
      │   └─ ↻─ for: line ← file_obj
      │             └─ lineをコンソールに表示する
-     〇─except (OSError, UnicodeDecodeError) as e:
+     〇─except: (OSError, UnicodeDecodeError) error
           └─ "ファイル入力エラー"と表示する
 ```
 
@@ -943,12 +967,12 @@ for p in path.rglob("*"):
 │
 ├─入力ファイルのパスを用意する─path←fruit.txt のパス
 │
-└─ファイル入力処理─〇─try
+└─ファイル入力処理─〇─try:
                       │    ├─ファイルの全内容を一括読み出しして、変数dataに代入する
                       │    │      └─ data ← path.read_text(encoding="utf-8")
                       │    └─print でdataをコンソールに出力する
                       │
-                      〇─except (OSError, UnicodeDecodeError) as e:
+                      〇─except: (OSError, UnicodeDecodeError) error
                             └─ "ファイル入力エラー" と表示する
 ```
 
@@ -978,7 +1002,7 @@ except (OSError, UnicodeDecodeError) as error:
           │    └─↻─ for: line← f
           │            └─ 1行分のデータ（line）をコンソールに表示する
           │
-          〇─ except (OSError, UnicodeDecodeError) as e:
+          〇─ except: (OSError, UnicodeDecodeError) error
                 └─ "ファイル入力エラー" と表示する
 ```
 
@@ -1005,11 +1029,11 @@ except (OSError, UnicodeDecodeError) as error:
 │                                  │    └─ data ← "リンゴ\nバナナ\nさくらんぼ\n"
 │                                  └─path←fruit.txt のパス
 │
-└─ファイルへ一括出力処理─〇─try
+└─ファイルへ一括出力処理─〇─try:
                             │    └─テキストを一括出力する
                             │            └─ path.write_text(data, encoding="utf-8")
                             │
-                            〇─except (OSError, UnicodeEncodeError) as e:
+                            〇─except: (OSError, UnicodeEncodeError) error
                                   └─ "ファイル出力エラー" と表示する
 ```
 
@@ -1046,7 +1070,7 @@ except (OSError, UnicodeEncodeError) as error:
                           │    │
                           │    └─リストの全要素を一括出力する─ f.writelines(new_data)
                           │
-                          〇─except (OSError, UnicodeEncodeError) as e:
+                          〇─except: (OSError, UnicodeEncodeError) error
                                 │
                                 └─ "ファイル出力エラー" と表示する
 ```
@@ -1085,7 +1109,7 @@ except (OSError, UnicodeEncodeError) as error:
           │    ├─f.write でtextを出力する
           │    └─f.write でnumberを文字列に変換したstr(number) を出力する
           │
-          〇─ except (OSError, UnicodeEncodeError) as e:
+          〇─ except: (OSError, UnicodeEncodeError) error
                 └─ "ファイル出力エラー" と表示する
 ```
 
@@ -1130,7 +1154,7 @@ except (OSError, UnicodeEncodeError) as error:
       │  ├─sqrt関数でnumberの平方根を計算して答えをresultに代入する
       │  └─resultを小数点以下1桁に丸めて "平方根＝〇〇. 〇"の形式で表示する
       │
-      〇─except ValueError as e:
+      〇─except: ValueError e
           └─"エラー\n" とe を表示する
 ```
 
@@ -1151,8 +1175,8 @@ number = get_float("小数> ")
 try:
     result = sqrt(number)
     print(f"平方根＝{round(result, 1)}")
-except ValueError as error:
-    print("エラー\n", error)
+except ValueError as e:
+    print("エラー\n", e)
 ```
 
 ### 2.9 クラスの定義
@@ -1215,12 +1239,12 @@ except ValueError as error:
 │          ├─csv をコンマで区切ってリストdtを作る
 │          ├─dtから番号（w_uid ）、氏名（w_name）、年齢（w_age ）を取り出す
 │          │      │
-│          │      └─〇─try
+│          │      └─〇─try:
 │          │          │  ├─要素を変数に取り出す─w_uid, w_name, w_age ← dt
 │          │          │  ├─w_uid を整数化してw_uid に再代入する
 │          │          │  └─w_age を整数化してw_age に再代入する
 │          │          │
-│          │          〇─except Exception as e:
+│          │          〇─except: Exception e
 │          │              └─ValueError("csv が不正")を発生させる
 │          │
 │          │    ※インスタンス生成には cls(...) を使う
@@ -1301,7 +1325,7 @@ class Member:
             w_uid, w_name, w_age = dt
             w_uid = int(w_uid)
             w_age = int(w_age)
-        except Exception as error:
+        except Exception as e:
             raise ValueError("csvが不正")
         # インスタンス生成には cls(...) を使う
         return cls(w_uid, w_name, w_age)

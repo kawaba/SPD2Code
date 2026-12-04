@@ -601,21 +601,50 @@ if absence &gt;= 3:
 <hr />
 <h2 id="第5章-例外処理とファイル"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">第5章 例外処理とファイル</a></h2>
 <h3 id="51-try-と-except"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">5.1 try と except</a></h3>
-<p>例外処理は <strong><code>〇─try:</code></strong> と <strong><code>〇─except &lt;例外クラス&gt; as e:</code></strong> で表します。</p>
+<p>例外処理は <strong><code>〇─try:</code></strong> と <strong><code>〇─except: &lt;例外クラス&gt; &lt;変数&gt;</code></strong> で表します。<code>except</code> の枝には <code>as</code> を書きません。</p>
 <pre><code>└─〇─try:
     │   └─textを整数に変換して変数numberに代入する
-    〇─except ValueError as e:
+    〇─except: ValueError e
          └─&quot;数字を入力してください&quot;と表示する
 </code></pre>
 <pre><code class="language-python">try:
     number = int(text)
-except ValueError as error:
+except ValueError as e:
     print(&quot;数字を入力してください&quot;)
 </code></pre>
+<p><code>〇─except:</code> の右を省略したときは、次のようになります。</p>
+<table>
+<thead>
+<tr>
+<th><code>〇─except:</code> の右</th>
+<th>作られるコード</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ValueError e</code></td>
+<td><code>except ValueError as e:</code></td>
+</tr>
+<tr>
+<td><code>ValueError</code>（変数を省く）</td>
+<td><code>except ValueError as error:</code></td>
+</tr>
+<tr>
+<td>（何も書かない）</td>
+<td>ファイルを読み書きする <code>try</code> では、そのための例外（5.2）。それ以外は <code>except Exception as error:</code></td>
+</tr>
+<tr>
+<td><code>(OSError, UnicodeDecodeError) e</code></td>
+<td><code>except (OSError, UnicodeDecodeError) as e:</code></td>
+</tr>
+</tbody>
+</table>
 <ul>
 <li><strong>例外処理は、SPD に <code>〇</code> を書いたときだけ作られます。</strong> ファイルを扱う処理でも、書かなければ作られません。</li>
-<li>例外クラスが複数あるときは、<code>(OSError, UnicodeDecodeError)</code> のように括弧で並べます。</li>
-<li>例外を発生させるときは、<code>ValueError(&quot;年齢は0以上&quot;)を発生する</code> のように書きます（<code>raise</code> になります）。</li>
+<li>変数の名前は、書いたとおりに使われます。</li>
+<li>例外が起きなかったときの処理は <strong><code>〇─else:</code></strong>、後始末の処理は <strong><code>〇─finally:</code></strong> の枝に書きます。</li>
+<li>コロンやカッコ、区切りのスペースは、全角で書いてもかまいません。これまでの <code>〇─except ValueError as e:</code> という書き方も使えます。</li>
+<li>例外を発生させるときは、<code>ValueError("年齢は0以上")を発生させる</code> のように書きます（<code>raise</code> になります）。「発生させる」の代わりに「投げる」と書いても、メッセージを子に「エラーメッセージは "年齢は0以上" とする」と書いてもかまいません。</li>
 </ul>
 <h3 id="52-ファイルを読む"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">5.2 ファイルを読む</a></h3>
 <p>ファイルは <strong><code>pathlib.Path</code></strong> で扱い、文字コードは UTF-8 になります。<code>with</code> 文で開くときは、<code>try:</code> の右に書きます。</p>
@@ -623,7 +652,7 @@ except ValueError as error:
 └─〇─try: with文で、pathの入力用ファイルオブジェクトをfile_objにセットする
     │   └─↻─for: line ← file_obj
     │      └─lineを表示する
-    〇─except (OSError, UnicodeDecodeError) as e:
+    〇─except: (OSError, UnicodeDecodeError) error
           └─&quot;ファイル入力エラー&quot;と表示する
 </code></pre>
 <pre><code class="language-python">from pathlib import Path
@@ -637,6 +666,7 @@ except (OSError, UnicodeDecodeError) as error:
     print(&quot;ファイル入力エラー&quot;)
 </code></pre>
 <ul>
+<li><code>〇─except:</code> の右に何も書かないと、ファイルを読むときは <code>(OSError, UnicodeDecodeError)</code>、書くときは <code>(OSError, UnicodeEncodeError)</code> が捕捉されます（変数は <code>error</code>）。</li>
 <li><strong>CSV ファイル</strong>は、標準の <code>csv</code> モジュールで読み書きされます。</li>
 </ul>
 <hr />
@@ -1093,7 +1123,7 @@ if __name__ == &quot;__main__&quot;:
 <tr>
 <td><code>〇─</code></td>
 <td>例外処理</td>
-<td><code>〇─try:</code>・<code>〇─except ValueError as e:</code></td>
+<td><code>〇─try:</code>・<code>〇─except: ValueError e</code>・<code>〇─else:</code>・<code>〇─finally:</code></td>
 </tr>
 <tr>
 <td><code>: 型</code></td>

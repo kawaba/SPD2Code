@@ -1,6 +1,6 @@
 # Copilot Instructions
 
-（v1.17.1 — 更新履歴はリポジトリの `Python/GitHub-Copilot/CHANGELOG.md` にある。このファイルには置かない）
+（v1.18.0 — 更新履歴はリポジトリの `Python/GitHub-Copilot/CHANGELOG.md` にある。このファイルには置かない）
 
 このリポジトリでAIアシスタントがPythonコード生成・仕様書生成を行う場合のガイドラインである。
 入力形式に応じて**SPDモード**と**要件定義モード**のどちらかで動作する。
@@ -463,7 +463,7 @@ from tkxlib import get_int
 - テキストファイルの読み書きでは `encoding="utf-8"` を常に明示する。
 
 ファイルI/Oで例外処理を**行うかどうか**はモードによって異なる（1.3節の早見表参照）。
-例外処理を行う場合は、次の例外を捕捉する。
+例外処理を行う場合は、次の例外を捕捉する（SPDの `〇─except:` の右が空のときも、この例外を捕捉する。4.6節）。
 
 - テキスト入力：`except (OSError, UnicodeDecodeError) as error:`
 - テキスト出力：`except (OSError, UnicodeEncodeError) as error:`
@@ -940,15 +940,39 @@ while True:
     total += number
 ```
 
-例外処理の `except` の枝は、`〇─except 例外クラス as e:` の形式で書く（捕捉する例外クラスと `as e` を書き、末尾にコロン `:` を付ける）。例外クラスが複数の場合は `(OSError, UnicodeDecodeError)` のようにタプルで並べる。生成するPythonコードでは、例外変数名は `error` を使う（3.7節・3.8節）。
+#### 例外処理（`〇`）
 
-#### 例外処理（`〇`）パターンA：try / except
+例外処理は `〇─try:`・`〇─except:`・`〇─else:`・`〇─finally:` の枝を同じ縦線の上に並べて書き、それぞれの処理は子ノードに書く。
+
+| SPDの書き方 | 生成するPython |
+|---|---|
+| `〇─try:`（右が空） | `try:` |
+| `〇─try: with＋リソース`（言葉で書いても式で書いてもよい） | `try:` の中に `with` 文を置く（パターンB） |
+| `〇─except: 例外クラス 変数` | `except 例外クラス as 変数:`（SPDには `as` を書かない） |
+| `〇─except: 例外クラス`（変数を省く） | `except 例外クラス as error:`（`as error` を補う） |
+| `〇─except:`（右が空） | ファイル入出力の `try` では 3.7節・3.8節の例外（下記）、それ以外は `except Exception as error:` |
+| `〇─except: (例外クラスA, 例外クラスB) 変数` | `except (例外クラスA, 例外クラスB) as 変数:`（変数を省けば `as error` を補う） |
+| `〇─else:` | `else:`（例外が起きなかったときの処理） |
+| `〇─finally:` | `finally:` |
+
+- **変数名はSPDのとおりに使う**（`e` と書かれていれば `as e`。`error` に読み替えない）。
+- `〇─except:` の右が空で、`try` の中でファイルを読み書きする場合は、次の例外を捕捉する。
+  - テキスト入力：`(OSError, UnicodeDecodeError)`。テキスト出力：`(OSError, UnicodeEncodeError)`。入力と出力の両方を行う場合は `(OSError, UnicodeDecodeError, UnicodeEncodeError)`。
+  - `csv` モジュールを使う場合は、さらに `csv.Error` を加える。
+- `〇─except:` の枝は複数並べてよい。SPDの順に `except` 節を並べる。
+- **全角と半角は区別しない。** `〇─try：`・`〇─except：（OSError，UnicodeDecodeError）　e` のように、コロン・カッコ・区切りのスペースが全角でも同じに読む。
+- **旧記法も使える。** コロンの無い `〇─try` は `〇─try:` と同じに読む。`〇─except 例外クラス as e:`（`as` とコロンを書く形）は、`〇─except: 例外クラス e` と同じに読む。
+- 例外を発生させるときの動詞は「発生させる」「投げる」のどちらでもよい。メッセージは同じ行に `ValueError("…")を発生させる` と書いても、子ノードに「エラーメッセージは … とする」と書いてもよい（どちらも `raise ValueError("…")`）。
+
+#### 例外処理（`〇`）パターンA：try / except / finally
 
 ```text
-└─〇─try:
-    │   └─ 通常処理
-    〇─except (OSError, UnicodeDecodeError) as e:
-         └─ "ファイル入力エラー"と表示する
+└─ 〇─try:
+     │   └─ 通常処理
+     〇─except: (OSError, UnicodeDecodeError) error
+     │    └─ "ファイル入力エラー"と表示する
+     〇─finally:
+          └─ "処理を終わります"と表示する
 ```
 
 ```python
@@ -956,15 +980,17 @@ try:
     通常処理
 except (OSError, UnicodeDecodeError) as error:
     print("ファイル入力エラー")
+finally:
+    print("処理を終わります")
 ```
 
 #### 例外処理（`〇`）パターンB：with文を含むtry
 
 ```text
-└─〇─try: with文で、pathの入力用ファイルオブジェクトをfile_objにセットする
-    │   └─↻─for: line ← file_obj
-    │      └─ lineをコンソールに表示する
-    〇─except (OSError, UnicodeDecodeError) as e:
+└─ 〇─try: with文で、pathの入力用ファイルオブジェクトをfile_objにセットする
+     │   └─ ↻─ for: line ← file_obj
+     │             └─ lineをコンソールに表示する
+     〇─except: (OSError, UnicodeDecodeError) error
           └─ "ファイル入力エラー"と表示する
 ```
 
@@ -1306,12 +1332,12 @@ if __name__ == "__main__":
           ├─csvをコンマで区切ってリストdtを作る
           ├─dtから番号（w_uid）、氏名（w_name）、年齢（w_age）を取り出す
           │      │
-          │      └─〇─try
+          │      └─〇─try:
           │          │  ├─要素を変数に取り出す─w_uid, w_name, w_age ← dt
           │          │  ├─w_uidを整数化してw_uidに再代入する
           │          │  └─w_ageを整数化してw_ageに再代入する
           │          │
-          │          〇─except Exception as e:
+          │          〇─except: Exception e
           │              └─ValueError("csvが不正")を発生させる
           │
           └─w_uid、w_name、w_ageからインスタンスを作って返す
@@ -1631,6 +1657,7 @@ print(f"平均＝{average:.1f}")
 - [ ] `※` コメントを構造・処理として解釈せず、対応する位置に行コメント（`#`）として転記したか（引用符・鉤括弧内の `※` はコメントではない）（4.3節ルール6）
 - [ ] SPDにない処理を勝手に追加していないか
 - [ ] 例外処理がSPDの指示通りか（SPDにない例外処理を追加していないか）
+- [ ] 例外処理の枝（`〇─try:`・`〇─except: 例外クラス 変数`・`〇─else:`・`〇─finally:`）を正しく生成したか。SPDの変数名をそのまま使い（`e` を `error` に読み替えない）、変数を省いたときだけ `as error` を補ったか。`〇─except:` の右が空なら、ファイル入出力では3.7節・3.8節の例外、それ以外は `Exception` を捕捉したか（4.6節）
 - [ ] `関数: main` のSPDがないのに `main()` や実行エントリを追加していないか（4.7.2項）
 - [ ] `関数: main` で `目的`・`引数`・`戻り値` が省略されていても、`main()` と実行エントリを生成し、docstringを処理内容から補ったか（4.7.2項）
 - [ ] クラス定義で、仮想属性（`_属性`）のゲッターを生成し、セッターを勝手に追加していないか（4.8節）

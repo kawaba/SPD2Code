@@ -7,12 +7,12 @@
 │
 ├─入力ファイルのパスを用意する─path←fruit.txt のパス
 │
-└─ファイル入力処理─〇─try
+└─ファイル入力処理─〇─try:
                       │    ├─ファイルの全内容を一括読み出しして、変数dataに代入する
                       │    │      └─ data ← path.read_text(encoding="utf-8")
                       │    └─print でdataをコンソールに出力する
                       │
-                      〇─except (OSError, UnicodeDecodeError) as e:
+                      〇─except: (OSError, UnicodeDecodeError) error
                             └─ "ファイル入力エラー" と表示する
 ```
 
@@ -42,7 +42,7 @@ except (OSError, UnicodeDecodeError) as error:
           │    └─↻─ for: line← f
           │            └─ 1行分のデータ（line）をコンソールに表示する
           │
-          〇─ except (OSError, UnicodeDecodeError) as e:
+          〇─ except: (OSError, UnicodeDecodeError) error
                 └─ "ファイル入力エラー" と表示する
 ```
 
@@ -69,11 +69,11 @@ except (OSError, UnicodeDecodeError) as error:
 │                                  │    └─ data ← "リンゴ\nバナナ\nさくらんぼ\n"
 │                                  └─path←fruit.txt のパス
 │
-└─ファイルへ一括出力処理─〇─try
+└─ファイルへ一括出力処理─〇─try:
                             │    └─テキストを一括出力する
                             │            └─ path.write_text(data, encoding="utf-8")
                             │
-                            〇─except (OSError, UnicodeEncodeError) as e:
+                            〇─except: (OSError, UnicodeEncodeError) error
                                   └─ "ファイル出力エラー" と表示する
 ```
 
@@ -110,7 +110,7 @@ except (OSError, UnicodeEncodeError) as error:
                           │    │
                           │    └─リストの全要素を一括出力する─ f.writelines(new_data)
                           │
-                          〇─except (OSError, UnicodeEncodeError) as e:
+                          〇─except: (OSError, UnicodeEncodeError) error
                                 │
                                 └─ "ファイル出力エラー" と表示する
 ```
@@ -149,7 +149,7 @@ except (OSError, UnicodeEncodeError) as error:
           │    ├─f.write でtextを出力する
           │    └─f.write でnumberを文字列に変換したstr(number) を出力する
           │
-          〇─ except (OSError, UnicodeEncodeError) as e:
+          〇─ except: (OSError, UnicodeEncodeError) error
                 └─ "ファイル出力エラー" と表示する
 ```
 
@@ -194,7 +194,7 @@ except (OSError, UnicodeEncodeError) as error:
       │  ├─sqrt関数でnumberの平方根を計算して答えをresultに代入する
       │  └─resultを小数点以下1桁に丸めて "平方根＝〇〇. 〇"の形式で表示する
       │
-      〇─except ValueError as e:
+      〇─except: ValueError e
           └─"エラー\n" とe を表示する
 ```
 
@@ -215,6 +215,6 @@ number = get_float("小数> ")
 try:
     result = sqrt(number)
     print(f"平方根＝{round(result, 1)}")
-except ValueError as error:
-    print("エラー\n", error)
+except ValueError as e:
+    print("エラー\n", e)
 ```

@@ -671,12 +671,12 @@ if (absence &gt;= 3) {
 </code></pre>
 <hr />
 <h2 id="第5章-例外処理"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">第5章 例外処理</a></h2>
-<p>例外処理は <strong><code>〇─try</code></strong> と <strong><code>〇─catch:</code></strong> で表します。</p>
+<p>例外処理は <strong><code>〇─try:</code></strong>・<strong><code>〇─catch:</code></strong>・<strong><code>〇─finally:</code></strong> で表します。どれも後ろにコロン <code>:</code> を付けます。</p>
 <h3 id="51-try-と-catch"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">5.1 try と catch</a></h3>
-<pre><code>├─〇─try
+<pre><code>├─〇─try:
 │  │  └─textを整数に変換して変数int nに代入する
-│  〇─catch:NumberFormatException e
-│       └─&quot;数字を入力してください&quot;と表示する
+│  〇─catch: NumberFormatException e
+│        └─&quot;数字を入力してください&quot;と表示する
 </code></pre>
 <pre class="java"><code class="language-java">try {
     int n = Integer.parseInt(text);
@@ -684,15 +684,63 @@ if (absence &gt;= 3) {
     System.out.println(&quot;数字を入力してください&quot;);
 }
 </code></pre>
+<p><code>〇─catch:</code> の右には「例外の型」と「変数」を、スペースで区切って書きます。省略したときは次のようになります。</p>
+<table>
+<thead>
+<tr>
+<th><code>〇─catch:</code> の右</th>
+<th>作られるコード</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NumberFormatException e</code></td>
+<td><code>catch (NumberFormatException e)</code></td>
+</tr>
+<tr>
+<td><code>NumberFormatException</code>（変数を省く）</td>
+<td><code>catch (NumberFormatException e)</code></td>
+</tr>
+<tr>
+<td>（何も書かない）</td>
+<td><code>catch (Exception e)</code></td>
+</tr>
+<tr>
+<td><code>(IOException, NumberFormatException) e</code></td>
+<td><code>catch (IOException | NumberFormatException e)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>変数の名前は、書いたとおりに使われます（<code>ex</code> と書けば <code>ex</code>）。</li>
+<li><code>〇─catch:</code> の枝は、いくつでも並べられます。</li>
+<li>後始末の処理は <strong><code>〇─finally:</code></strong> の枝に書きます。</li>
+</ul>
+<pre><code>├─〇─try:
+│  │  └─textを整数に変換して変数int nに代入する
+│  〇─catch: NumberFormatException e
+│  │     └─&quot;数字を入力してください&quot;と表示する
+│  〇─finally:
+│        └─&quot;入力を終わります&quot;と表示する
+</code></pre>
+<pre class="java"><code class="language-java">try {
+    int n = Integer.parseInt(text);
+} catch (NumberFormatException e) {
+    System.out.println(&quot;数字を入力してください&quot;);
+} finally {
+    System.out.println(&quot;入力を終わります&quot;);
+}
+</code></pre>
 <ul>
 <li><code>catch</code> の中では、少なくともメッセージを表示します。<strong>例外を何もせずに捨てる（握りつぶす）コードは作られません。</strong></li>
+<li>コロンやカッコ、区切りのスペースは、全角で書いてもかまいません。コロンの無い <code>〇─try</code> も使えます。</li>
 </ul>
 <h3 id="52-ファイルを開くtry-with-resources"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">5.2 ファイルを開く（try-with-resources）</a></h3>
 <p><code>try:</code> の右に、ファイルを開く式を書くと、自動で閉じる <strong>try-with-resources</strong> になります。</p>
-<pre><code>├─〇─try:var in = Files.newBufferedReader(path) によりファイルを開く
+<pre><code>├─〇─try: var in = Files.newBufferedReader(path) によりファイルを開く
 │  │  └─1行ずつ読んで表示する
-│  〇─catch:IOException e
-│       └─標準エラー出力にスタックトレースを表示する
+│  〇─catch: IOException e
+│        └─標準エラー出力にスタックトレースを表示する
 </code></pre>
 <pre class="java"><code class="language-java">try (var in = Files.newBufferedReader(path)) {
     String line;
@@ -704,7 +752,7 @@ if (absence &gt;= 3) {
 }
 </code></pre>
 <h3 id="53-例外を投げる"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">5.3 例外を投げる</a></h3>
-<p><strong><code>〜Exceptionを投げる</code></strong> と書き、子にメッセージを書きます。</p>
+<p><strong><code>〜Exceptionを投げる</code></strong> と書き、子にメッセージを書きます。「投げる」の代わりに「発生させる」と書いてもかまいません。</p>
 <pre><code>├─◇─count は負である
 │        └─IllegalArgumentExceptionを投げる
 │              └─エラーメッセージは &quot;不正な値&quot; + count とする
@@ -713,9 +761,12 @@ if (absence &gt;= 3) {
     throw new IllegalArgumentException(&quot;不正な値&quot; + count);
 }
 </code></pre>
+<p>メッセージは、同じ行にカッコで書くこともできます。作られるコードは上と同じです。</p>
+<pre><code>├─◇─count は負である
+│        └─IllegalArgumentException(&quot;不正な値&quot; + count)を発生させる
+</code></pre>
 <ul>
-<li>検査例外（<code>IOException</code> など）を投げるメソッドには、<code>throws</code> が自動で補われます。
-メソッドの見出しに <code>メソッド：doSomething throws MyException</code> と書いておくこともできます。</li>
+<li>検査例外（<code>IOException</code> など）を投げるメソッドには、<code>throws</code> が自動で補われます。 メソッドの見出しに <code>メソッド：doSomething throws MyException</code> と書いておくこともできます。</li>
 </ul>
 <hr />
 <h2 id="第6章-メソッド"><a class="toc-back" href="#目次" title="クリックすると目次に戻ります">第6章 メソッド</a></h2>
@@ -1341,7 +1392,7 @@ public class ListAggregation {
 <tr>
 <td><code>〇─</code></td>
 <td>例外処理</td>
-<td><code>〇─try</code>・<code>〇─catch:IOException e</code></td>
+<td><code>〇─try:</code>・<code>〇─catch: IOException e</code>・<code>〇─finally:</code></td>
 </tr>
 <tr>
 <td><code>┬</code></td>

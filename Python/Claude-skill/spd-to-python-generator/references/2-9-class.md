@@ -58,12 +58,12 @@
 │          ├─csv をコンマで区切ってリストdtを作る
 │          ├─dtから番号（w_uid ）、氏名（w_name）、年齢（w_age ）を取り出す
 │          │      │
-│          │      └─〇─try
+│          │      └─〇─try:
 │          │          │  ├─要素を変数に取り出す─w_uid, w_name, w_age ← dt
 │          │          │  ├─w_uid を整数化してw_uid に再代入する
 │          │          │  └─w_age を整数化してw_age に再代入する
 │          │          │
-│          │          〇─except Exception as e:
+│          │          〇─except: Exception e
 │          │              └─ValueError("csv が不正")を発生させる
 │          │
 │          │    ※インスタンス生成には cls(...) を使う
@@ -144,7 +144,7 @@ class Member:
             w_uid, w_name, w_age = dt
             w_uid = int(w_uid)
             w_age = int(w_age)
-        except Exception as error:
+        except Exception as e:
             raise ValueError("csvが不正")
         # インスタンス生成には cls(...) を使う
         return cls(w_uid, w_name, w_age)
