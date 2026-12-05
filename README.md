@@ -7,9 +7,9 @@
 | [SPDエディター](https://github.com/kawaba/spd-editor) | SPDを作成するエディターです |
 | [SPD Editor for VS Code](https://github.com/kawaba/vscode-spd-extension) | SPDエディタのVS Code用拡張機能です |
 | [SPD Editor for Eclipse](https://github.com/kawaba/eclipse-spd-plugin) | SPDエディタのEclipse用プラグインです |
-| [Autosetup VS Code for C](https://github.com/kawaba/portable-c-vscode) | VS CodeによるC開発環境の自動セットアップスクリプトです |
-| [Autosetup VS Code for Python](https://github.com/kawaba/autosetup-vscode-python-book) | VS CodeによるPython開発環境の自動セットアップスクリプトです |
-| [Autosetup Eclipse for Java](https://github.com/kawaba/auto-setup-eclipse) | Eclipse（Java）を自動セットアップするスクリプトです |
+| [SPD Starter Kit for Visual Studio Code（C）](https://github.com/kawaba/portable-c-vscode) | SPDエディタとルールファイルを含む VS Code（C）の開発環境を自動セットアップするスクリプトです |
+| [SPD Starter Kit for Visual Studio Code（Python）](https://github.com/kawaba/autosetup-vscode-python-book) | SPDエディタとルールファイルを含む VS Code（Python）の開発環境を自動セットアップするスクリプトです |
+| [SPD Starter Kit for Eclipse](https://github.com/kawaba/auto-setup-eclipse) | SPDエディタとルールファイルを含む Eclipse（Java SE・Spring Boot）の開発環境を自動セットアップするスクリプトです |
 ## SPDの書き方（入門書）
 
 SPDの書き方を、言語ごとに説明した入門書をウェブで公開しています。
@@ -192,12 +192,12 @@ Spring Boot の Claude SKILL は、claude.ai（ウェブ版）で使います。
 自分でルールファイルを設置するのではなく、設置済みの開発環境が必要な場合は、以下の自動セットアップスクリプトを利用すると簡単です。
 10分前後でポータブルな開発環境を自動セットアップします。
 
-Python：Windows用：[autosetup-vscode-python-book](https://github.com/kawaba/autosetup-vscode-python-book)
+Python：Windows用：[SPD Starter Kit for Visual Studio Code（Python）](https://github.com/kawaba/autosetup-vscode-python-book)
 
 Python：Mac用：[autosetup-vscode-python-book-mac](https://github.com/kawaba/autosetup-vscode-python-book-mac)
 
-Java：[auto-setup-eclipse](https://github.com/kawaba/auto-setup-eclipse)
+Java・Spring Boot：[SPD Starter Kit for Eclipse](https://github.com/kawaba/auto-setup-eclipse)
 
-C：[portable-c-vscode](https://github.com/kawaba/portable-c-vscode)
+C：[SPD Starter Kit for Visual Studio Code（C）](https://github.com/kawaba/portable-c-vscode)
 
 
