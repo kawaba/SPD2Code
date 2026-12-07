@@ -11,6 +11,7 @@
 | [SPD Starter Kit for Visual Studio Code（Python）](https://github.com/kawaba/autosetup-vscode-python-book) | SPDエディタとルールファイルを含む VS Code（Python）の開発環境を自動セットアップするスクリプトです |
 | [SPD Starter Kit for Visual Studio Code（Python・Mac 版）](https://github.com/kawaba/autosetup-vscode-python-book-mac) | SPDエディタとルールファイルを含む VS Code（Python）の開発環境を Mac に自動セットアップするスクリプトです |
 | [SPD Starter Kit for Eclipse](https://github.com/kawaba/auto-setup-eclipse) | SPDエディタとルールファイルを含む Eclipse（Java SE・Spring Boot）の開発環境を自動セットアップするスクリプトです |
+| [SPD Starter Kit for Eclipse（macOS 版）](https://github.com/kawaba/auto-setup-eclipse-mac) | SPDエディタとルールファイルを含む Eclipse（Java SE・Spring Boot）の開発環境を Mac に自動セットアップするスクリプトです |
 ## SPDの書き方（入門書）
 
 SPDの書き方を、言語ごとに説明した入門書をウェブで公開しています。
@@ -197,7 +198,9 @@ Python：Windows用：[SPD Starter Kit for Visual Studio Code（Python）](https
 
 Python：Mac用：[SPD Starter Kit for Visual Studio Code（Python・Mac 版）](https://github.com/kawaba/autosetup-vscode-python-book-mac)
 
-Java・Spring Boot：[SPD Starter Kit for Eclipse](https://github.com/kawaba/auto-setup-eclipse)
+Java・Spring Boot：Windows用：[SPD Starter Kit for Eclipse](https://github.com/kawaba/auto-setup-eclipse)
+
+Java・Spring Boot：Mac用：[SPD Starter Kit for Eclipse（macOS 版）](https://github.com/kawaba/auto-setup-eclipse-mac)
 
 C：[SPD Starter Kit for Visual Studio Code（C）](https://github.com/kawaba/portable-c-vscode)
 
